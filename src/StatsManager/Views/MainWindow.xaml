@@ -1,0 +1,85 @@
+<Window x:Class="StatsManager.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:prism="http://prismlibrary.com/"
+        xmlns:constants="clr-namespace:StatsManager.Constants"
+        prism:ViewModelLocator.AutoWireViewModel="True"
+        Title="{Binding WindowTitle}"
+        Height="720"
+        Width="1100"
+        MinHeight="560"
+        MinWidth="860"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource SurfaceBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ヘッダー -->
+        <Border Grid.Row="0" Background="{StaticResource PrimaryBrush}" Padding="16,12">
+            <DockPanel LastChildFill="False">
+                <StackPanel DockPanel.Dock="Left" Orientation="Vertical">
+                    <TextBlock Text="群馬県 統計データ管理ツール"
+                               Foreground="White"
+                               FontSize="18"
+                               FontWeight="Bold" />
+                    <TextBlock Text="統計ダッシュボード（e-Stat）有効求人倍率 CSV管理"
+                               Foreground="#CBD5E1"
+                               FontSize="12"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#334155" CornerRadius="4" Padding="10,4" Margin="0,0,8,0">
+                        <TextBlock Foreground="White" FontSize="12">
+                            <Run Text="ファイル: " Foreground="#94A3B8" />
+                            <Run Text="{Binding CurrentFileName, Mode=OneWay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                    </Border>
+                    <Border Background="#B45309"
+                            CornerRadius="4"
+                            Padding="8,4"
+                            Visibility="{Binding HasUnsavedChanges, Converter={StaticResource BooleanToVisibilityConverter}}">
+                        <TextBlock Text="未保存の変更あり"
+                                   Foreground="White"
+                                   FontSize="12"
+                                   FontWeight="SemiBold" />
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ナビゲーションバー（画面追加時の拡張ポイント） -->
+        <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,0,0,1" Padding="16,8">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="データ一覧"
+                        Command="{Binding NavigateCommand}"
+                        CommandParameter="StatsListView"
+                        Style="{StaticResource PrimaryButtonStyle}" />
+            </StackPanel>
+        </Border>
+
+        <!-- メインコンテンツ領域 (Prism Region) -->
+        <ContentControl Grid.Row="2"
+                        prism:RegionManager.RegionName="{x:Static constants:RegionNames.ContentRegion}"
+                        Margin="12" />
+
+        <!-- ステータスバー -->
+        <Border Grid.Row="3" Background="#E2E8F0" BorderBrush="{StaticResource BorderBrushLight}" BorderThickness="0,1,0,0" Padding="14,6">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right"
+                           Text="{Binding TotalRecordText}"
+                           Foreground="{StaticResource TextMutedBrush}"
+                           FontSize="12"
+                           Margin="16,0,0,0" />
+                <TextBlock Text="{Binding StatusMessage}"
+                           Foreground="#1E293B"
+                           FontSize="12" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,81 @@
+<UserControl x:Class="StatsManager.Views.EditRecordDialog"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:prism="http://prismlibrary.com/"
+             prism:ViewModelLocator.AutoWireViewModel="True"
+             Width="430">
+    <prism:Dialog.WindowStyle>
+        <Style TargetType="Window">
+            <Setter Property="prism:Dialog.WindowStartupLocation" Value="CenterOwner" />
+            <Setter Property="ResizeMode" Value="NoResize" />
+            <Setter Property="ShowInTaskbar" Value="False" />
+            <Setter Property="SizeToContent" Value="WidthAndHeight" />
+        </Style>
+    </prism:Dialog.WindowStyle>
+
+    <Border Background="White" Padding="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0"
+                       Text="{Binding Title}"
+                       FontSize="16"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource PrimaryBrush}"
+                       Margin="0,0,0,14" />
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="時点" VerticalAlignment="Center" Margin="0,0,8,10" FontWeight="SemiBold" />
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Period, UpdateSourceTrigger=PropertyChanged}" Padding="6,5" Margin="0,0,0,10" />
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="地域コード" VerticalAlignment="Center" Margin="0,0,8,10" FontWeight="SemiBold" />
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding AreaCode, UpdateSourceTrigger=PropertyChanged}" Padding="6,5" Margin="0,0,0,10" />
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="地域" VerticalAlignment="Center" Margin="0,0,8,10" FontWeight="SemiBold" />
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding AreaName, UpdateSourceTrigger=PropertyChanged}" Padding="6,5" Margin="0,0,0,10" />
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="有効求人倍率【倍】" VerticalAlignment="Center" Margin="0,0,8,10" FontWeight="SemiBold" />
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding JobOfferRatioText, UpdateSourceTrigger=PropertyChanged}" Padding="6,5" Margin="0,0,0,10" />
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="注記" VerticalAlignment="Top" Margin="0,6,8,10" FontWeight="SemiBold" />
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}" Padding="6,5" Height="64" AcceptsReturn="False" TextWrapping="Wrap" Margin="0,0,0,10" />
+            </Grid>
+
+            <TextBlock Grid.Row="2"
+                       Text="{Binding ErrorMessage}"
+                       Foreground="{StaticResource DangerBrush}"
+                       FontSize="12"
+                       Margin="0,0,0,12"
+                       TextWrapping="Wrap" />
+
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="キャンセル"
+                        Command="{Binding CancelCommand}"
+                        Style="{StaticResource ToolbarButtonStyle}"
+                        Width="96" />
+                <Button Content="保存"
+                        Command="{Binding OkCommand}"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Width="96"
+                        Margin="0" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
