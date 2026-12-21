@@ -1,0 +1,10 @@
+@startsalt
+skinparam defaultFontName "Noto Sans CJK JP"
+{+
+  <b>削除の確認
+  .
+  2025年1月のレコードを削除します。よろしいですか？
+  .
+  { . | . | [キャンセル] | [削除] }
+}
+@endsalt
