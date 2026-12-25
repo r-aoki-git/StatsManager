@@ -1,0 +1,34 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK JP"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+hide footbox
+actor 利用者
+participant "DataGrid\n（StatsListView）" as Grid
+participant DataGridCellCommitBehavior as Beh
+participant StatsListViewModel as VM
+participant RecordValidator as Val
+participant StatsDataStore as Store
+participant MainWindowViewModel as Main
+
+利用者 -> Grid : セルを編集し、Enter キー／別のセルへ移動
+Grid -> Beh : CellEditEnding（確定）
+Beh -> VM : CommitCellEditCommand(CellEditRequest：レコード・列・入力した文字)
+note right of Grid : 列の Binding は OneWay のため、\nDataGrid はレコードの値を書き換えない
+VM -> Val : ValidateField(列, 入力した文字)
+alt 入力に誤りがある
+  Val --> VM : エラーメッセージ
+  VM -> Main : ステータスバーにエラーを表示
+  note right of Grid : レコードは変わらないため、\nセルは元の値の表示に戻る
+else 入力が正しい
+  Val --> VM : 変換した値
+  alt 値が変わった
+    VM -> VM : レコードの値を書き換える\n（セルの表示・区分・色が変わる）
+    VM -> Store : MarkChanged()
+    Store -> Main : FileStateChangedEvent（未保存の変更あり）
+    VM -> VM : 集計だけを計算し直す\n（絞り込みはやり直さない）
+  else 同じ値
+    VM -> VM : 何もしない
+  end
+end
+@enduml

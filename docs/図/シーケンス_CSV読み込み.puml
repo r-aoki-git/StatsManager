@@ -1,0 +1,33 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK JP"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+hide footbox
+actor 利用者
+participant StatsListViewModel as VM
+participant CsvStatsRepository as Repo
+participant CsvRecordParser as Parser
+participant StatsDataStore as Store
+participant MainWindowViewModel as Main
+
+利用者 -> VM : 起動／「CSVを開く...」でファイルを選択／「再読込」
+VM -> VM : IsBusy = true（操作できなくし、処理中の表示にする）
+VM -> Repo : LoadAsync(filePath)
+activate Repo
+note right of Repo : 別のスレッドで実行
+Repo -> Parser : Parse(ファイルの全文)
+Parser --> Repo : CsvRow[]
+Repo -> Repo : 1行目（見出し）を除き、\n行ごとに列の数と有効求人倍率を確かめて\nJobRatioRecord を作る
+alt 読み込めない行がある
+  Repo --> VM : CsvFormatException（行番号付き）
+  VM -> Main : ステータスバーに「読み込みエラー：n行目 …」\n（データ・ファイル名・未保存の状態は変えない）
+else 読み込めた
+  Repo --> VM : JobRatioRecord[]
+  deactivate Repo
+  VM -> Store : ReplaceRecords(records, filePath)
+  Store -> Main : FileStateChangedEvent\n（ファイル名・件数・未保存なし）
+  VM -> VM : 絞り込みをやり直す（DisplayedRecords.ReplaceAll）\n集計を計算し直す
+  VM -> Main : ステータスバーに「CSVを読み込みました（n 件）」
+end
+VM -> VM : IsBusy = false
+@enduml

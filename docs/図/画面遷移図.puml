@@ -1,0 +1,24 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK JP"
+skinparam shadowing false
+hide empty description
+
+state "メイン画面" as Main {
+  state "データ一覧画面" as List
+  state "年別集計画面" as Yearly
+  [*] --> List : 起動
+  List --> Yearly : 「年別集計」ボタン
+  Yearly --> List : 「データ一覧」ボタン
+}
+
+state "編集・追加ダイアログ" as Edit
+state "確認ダイアログ" as Confirm
+state "ファイル選択ダイアログ\n（開く・出力先）" as FileDlg
+
+List --> Edit : 「＋ 新規追加」\n「ダイアログで編集」
+Edit --> List : 「保存」（入力が正しいとき）\n「キャンセル」
+List --> Confirm : 「削除」
+Confirm --> List : 「削除」「キャンセル」\n閉じるボタン
+List --> FileDlg : 「CSVを開く...」\n「表示中データをエクスポート...」
+FileDlg --> List : 選択・キャンセル
+@enduml

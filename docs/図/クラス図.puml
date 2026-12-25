@@ -1,0 +1,155 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK JP"
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "Views" {
+  class StatsListView <<View>>
+  class YearlySummaryView <<View>>
+  class ConfirmDialog <<View>>
+  class EditRecordDialog <<View>>
+  class DataGridCellCommitBehavior <<static>> {
+    +CommitCommand : ICommand（添付プロパティ）
+  }
+}
+
+package "ViewModels" {
+  class StatsListViewModel {
+    +DisplayedRecords : BulkObservableCollection<JobRatioRecord>
+    +RecordsView : ICollectionView
+    +SearchKeyword : string
+    +SelectedPeriodFilter : PeriodType
+    +MinRatioText : string
+    +MaxRatioText : string
+    +RatioRangeErrorMessage : string
+    +IsBusy : bool
+    +DeleteCommand / ExportDisplayedCommand / CommitCellEditCommand ほか
+    +LoadFileAsync(filePath) : Task
+    +SaveFileAsync() : Task
+    +ExportDisplayedRecordsAsync(filePath) : Task
+    +CommitCellEdit(request : CellEditRequest)
+  }
+  class YearlySummaryViewModel {
+    +Rows : YearlySummaryRow[]
+    +OnNavigatedTo()
+  }
+  class ConfirmDialogViewModel {
+    +Title / Message / OkText / CancelText : string
+    +OkCommand / CancelCommand
+  }
+  class EditRecordDialogViewModel {
+    +ErrorMessage : string
+    +OkCommand / CancelCommand
+  }
+  class CellEditRequest <<record>> {
+    +Record : JobRatioRecord
+    +Field : RecordField
+    +Text : string
+  }
+}
+
+package "Logic" {
+  class PeriodParser <<static>> {
+    +TryParse(text, out ParsedPeriod) : bool
+    +ToSortKey(text) : int
+  }
+  class RecordValidator <<static>> {
+    +ValidateRecord(period, areaCode, areaName, ratioText) : string[]
+    +ValidateField(field, text, out value) : string?
+  }
+  class RecordFilter <<record>> {
+    +Keyword / PeriodType / MinRatio / MaxRatio
+    +Matches(record) : bool
+  }
+  class YearlySummaryCalculator <<static>> {
+    +Calculate(records) : YearlySummaryRow[]
+  }
+}
+
+package "Services" {
+  interface IStatsDataStore {
+    +Records : IReadOnlyList<JobRatioRecord>
+    +CurrentFilePath : string
+    +HasUnsavedChanges : bool
+    +ReplaceRecords(records, filePath)
+    +InsertFirst(record) / Remove(record)
+    +MarkChanged() / MarkSaved()
+  }
+  class StatsDataStore
+  interface IStatsRepository {
+    +LoadAsync(filePath) : Task<JobRatioRecord[]>
+    +SaveAsync(filePath, records) : Task
+  }
+  class CsvStatsRepository
+  class CsvRecordParser <<static>> {
+    +Parse(text) : CsvRow[]
+    +FormatField(value) : string
+  }
+  class CsvRow <<record>> {
+    +LineNumber : int
+    +Fields : string[]
+  }
+  class CsvFormatException {
+    +LineNumber : int
+  }
+  interface IFileDialogService
+}
+
+package "Models" {
+  class JobRatioRecord {
+    +Period / AreaCode / AreaName / Note : string
+    +JobOfferRatio : decimal
+    +PeriodType : PeriodType
+    +PeriodSortKey : int
+    +RatioLevel : RatioLevel
+    +HasSameValuesAs(other) : bool
+  }
+  class YearlySummaryRow <<record>>
+  class ParsedPeriod <<record struct>>
+  enum RatioLevel {
+    Low
+    Normal
+    High
+  }
+  enum RecordField
+  enum PeriodType
+}
+
+package "Collections" {
+  class BulkObservableCollection<T> {
+    +ReplaceAll(items)
+  }
+}
+
+StatsListView ..> StatsListViewModel
+YearlySummaryView ..> YearlySummaryViewModel
+ConfirmDialog ..> ConfirmDialogViewModel
+EditRecordDialog ..> EditRecordDialogViewModel
+StatsListView ..> DataGridCellCommitBehavior
+
+StatsListViewModel --> IStatsDataStore
+StatsListViewModel --> IStatsRepository
+StatsListViewModel --> IFileDialogService
+StatsListViewModel ..> RecordFilter
+StatsListViewModel ..> RecordValidator
+StatsListViewModel ..> CellEditRequest
+StatsListViewModel *-- BulkObservableCollection
+YearlySummaryViewModel --> IStatsDataStore
+YearlySummaryViewModel ..> YearlySummaryCalculator
+EditRecordDialogViewModel ..> RecordValidator
+
+IStatsDataStore <|.. StatsDataStore
+IStatsRepository <|.. CsvStatsRepository
+CsvStatsRepository ..> CsvRecordParser
+CsvRecordParser ..> CsvFormatException
+CsvRecordParser ..> CsvRow
+
+StatsDataStore o-- JobRatioRecord
+JobRatioRecord ..> PeriodParser
+RecordValidator ..> PeriodParser
+YearlySummaryCalculator ..> PeriodParser
+YearlySummaryCalculator ..> YearlySummaryRow
+PeriodParser ..> ParsedPeriod
+JobRatioRecord ..> RatioLevel
+@enduml
