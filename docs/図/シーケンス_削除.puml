@@ -1,0 +1,28 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK JP"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+hide footbox
+actor 利用者
+participant StatsListViewModel as VM
+participant "IDialogService\n（Prism）" as DS
+participant ConfirmDialogViewModel as CVM
+participant StatsDataStore as Store
+participant MainWindowViewModel as Main
+
+利用者 -> VM : 「削除」（ボタン／右クリックメニュー）
+VM -> DS : ShowDialog("ConfirmDialog", タイトル・メッセージ・ボタンの文字)
+DS -> CVM : OnDialogOpened(パラメーター)
+利用者 -> CVM : 「削除」／「キャンセル」／閉じるボタン
+CVM --> DS : 「削除」なら ButtonResult.OK\n「キャンセル」なら ButtonResult.Cancel\n閉じるボタンなら ButtonResult.None
+DS --> VM : コールバック(結果)
+alt 結果が OK
+  VM -> Store : Remove(レコード)
+  VM -> Store : MarkChanged()
+  Store -> Main : FileStateChangedEvent（件数・未保存の変更あり）
+  VM -> VM : 絞り込みをやり直し、集計を計算し直す
+  VM -> Main : ステータスバーに「レコードを削除しました」
+else OK 以外
+  VM -> VM : 何もしない
+end
+@enduml

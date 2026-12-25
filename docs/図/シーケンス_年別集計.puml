@@ -1,0 +1,22 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK JP"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+hide footbox
+actor 利用者
+participant MainWindowViewModel as Main
+participant "IRegionManager\n（Prism）" as RM
+participant YearlySummaryViewModel as YVM
+participant StatsDataStore as Store
+participant YearlySummaryCalculator as Calc
+
+利用者 -> Main : 「年別集計」ボタン
+Main -> RM : RequestNavigate(ContentRegion, "YearlySummaryView")
+RM -> YVM : OnNavigatedTo()
+YVM -> Store : Records
+Store --> YVM : 読み込み中の全レコード（未保存の編集を含む）
+YVM -> Calc : Calculate(records)
+Calc -> Calc : 月次のレコードだけを年ごとにまとめ、\n件数・平均・最大・最小を求めて年の順に並べる
+Calc --> YVM : YearlySummaryRow[]
+YVM -> YVM : Rows を入れ替える（画面の一覧が更新される）
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+skinparam defaultFontName "Noto Sans CJK JP"
+skinparam shadowing false
+skinparam sequenceMessageAlign left
+hide footbox
+actor 利用者
+participant StatsListViewModel as VM
+participant IFileDialogService as FD
+participant CsvStatsRepository as Repo
+participant MainWindowViewModel as Main
+
+利用者 -> VM : 「表示中データをエクスポート...」
+VM -> FD : ShowSaveCsvDialog(既定のファイル名, 開いているファイルのフォルダ)
+FD --> VM : 出力先のパス（キャンセルなら null）
+alt キャンセル
+  VM -> VM : 何もしない
+else 開いているファイルと同じパス
+  VM -> Main : ステータスバーにエラーを表示（出力しない）
+else それ以外
+  VM -> VM : IsBusy = true
+  VM -> VM : RecordsView を先頭から順に取り出す\n（絞り込み後・並べ替え後の画面の順）
+  VM -> Repo : SaveAsync(出力先, 取り出したレコード)
+  alt 成功
+    VM -> Main : ステータスバーに「表示中のデータを出力しました（n 件）」
+  else 失敗
+    VM -> Main : ステータスバーに「出力エラー：…」
+  end
+  note right of VM : 開いているファイル名と\n未保存の状態は変えない
+  VM -> VM : IsBusy = false
+end
+@enduml
